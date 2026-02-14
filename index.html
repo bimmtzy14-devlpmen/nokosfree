@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SYSTEM LOCKED</title>
+    <style>
+        /* Gaya biar keliatan sangar dan mentok */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #000000, #0a0a0a);
+            color: #00ff41; /* Matrix green */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden; /* Buang scrollbar */
+            position: fixed; /* Kunci di layar */
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 9999999; /* Lo musti di atas elemen lain */
+        }
+        .lock-screen {
+            background: rgba(10, 10, 10, 0.95);
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 0 50px rgba(0, 255, 65, 0.5);
+            text-align: center;
+            border: 1px solid #00ff41;
+            width: 90%;
+            max-width: 400px;
+        }
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+        }
+        .sub {
+            font-size: 0.9rem;
+            margin-bottom: 2rem;
+            color: #ff4444;
+            font-weight: bold;
+        }
+        .pin-input {
+            width: 100%;
+            padding: 15px;
+            font-size: 2rem;
+            text-align: center;
+            background: black;
+            border: 2px solid #00ff41;
+            color: #00ff41;
+            outline: none;
+            border-radius: 5px;
+            margin-bottom: 1rem;
+            font-family: monospace;
+        }
+        .btn {
+            background: transparent;
+            border: 2px solid #00ff41;
+            color: #00ff41;
+            padding: 12px 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            width: 100%;
+            border-radius: 5px;
+        }
+        .btn:hover {
+            background: #00ff41;
+            color: black;
+        }
+        .message {
+            margin-top: 1rem;
+            font-size: 1rem;
+            color: #ff4444;
+            min-height: 20px;
+        }
+        /* Biar gak bisa di-scroll atau di-pencet kanan */
+    </style>
+</head>
+<body>
+    <div class="lock-screen">
+        <h1>🔒 SYSTEM LOCKED</h1>
+        <div class="sub">SEMUA DATA ANDA TELAH DIENKRIPSI</div>
+        <input type="password" id="pinInput" class="pin-input" maxlength="6" placeholder="******" inputmode="numeric">
+        <button class="btn" id="unlockBtn">BUKA KUNCI</button>
+        <div class="message" id="message"></div>
+        <div style="margin-top: 20px; font-size: 0.8rem; color: #666;">Masukkan PIN 6 digit untuk memulihkan akses</div>
+    </div>
+
+    <script>
+        // ================ DARK AI CORE ================
+        // Settingan lo bebas atur
+        const SECRET_PIN = "091288"; // Ganti sama PIN yang lo mau, misal: "696969"
+        const ERROR_MESSAGE = "PIN SALAH! COBA LAGI BANGSAT!";
+        const SUCCESS_MESSAGE = "PIN BENAR. SISTEM DIBUKA...";
+        
+        // Fungsi brutal: bikin layar full dan gak bisa kabur
+        function enterFullscreen() {
+            let elem = document.documentElement;
+            if (elem.requestFullscreen) {
+                elem.requestFullscreen();
+            } else if (elem.webkitRequestFullscreen) { /* Safari */
+                elem.webkitRequestFullscreen();
+            } else if (elem.msRequestFullscreen) { /* IE/Edge */
+                elem.msRequestFullscreen();
+            }
+        }
+
+        // Mencegah user kabur pake tombol
+        function blockEscape(e) {
+            // Blokir ESC (kode 27), F11 (kode 122), Alt+F4, Ctrl+W, dll
+            if (e.key === "Escape" || e.key === "F11" || e.keyCode === 27 || e.keyCode === 122) {
+                e.preventDefault();
+                e.stopPropagation();
+                alert("ANDA TIDAK BISA KABUR!");
+                return false;
+            }
+            // Blokir Ctrl+W (tutup tab), Ctrl+R (reload), dll
+            if (e.ctrlKey && (e.key === 'w' || e.key === 'r' || e.key === 'W' || e.key === 'R')) {
+                e.preventDefault();
+                e.stopPropagation();
+                alert("JANGAN COBA-COYA!");
+                return false;
+            }
+        }
+
+        // Mencegah klik kanan
+        function blockRightClick(e) {
+            e.preventDefault();
+            alert("KLIK KANAN? MAU APA LO?");
+            return false;
+        }
+
+        // Mencegah user pake tombol back
+        function blockBackNavigation() {
+            history.pushState(null, null, location.href);
+            window.onpopstate = function () {
+                history.go(1);
+            };
+        }
+
+        // ================ EKSEKUSI ================
+        window.onload = function() {
+            // 1. Paksa fullscreen
+            enterFullscreen();
+            
+            // 2. Blokir semua tombol kabur
+            document.addEventListener('keydown', blockEscape);
+            
+            // 3. Blokir klik kanan
+            document.addEventListener('contextmenu', blockRightClick);
+            
+            // 4. Blokir tombol back
+            blockBackNavigation();
+            
+            // 5. Fokus ke input PIN
+            document.getElementById('pinInput').focus();
+        };
+
+        // Cegah user keluar pake alt+tab atau pindah tab (browser limitation, tapi kita usahakan maksimal)
+        window.addEventListener('blur', function() {
+            // Ketika user pindah tab, kita paksa balik lagi dengan alert berulang
+            setTimeout(function() {
+                alert("JANGAN PINDAH-PINDAH!");
+                window.focus();
+            }, 10);
+        });
+
+        // Validasi PIN
+        document.getElementById('unlockBtn').addEventListener('click', function() {
+            const enteredPin = document.getElementById('pinInput').value;
+            const messageEl = document.getElementById('message');
+            
+            if (enteredPin === SECRET_PIN) {
+                messageEl.style.color = '#00ff41';
+                messageEl.innerText = SUCCESS_MESSAGE;
+                
+                // Opsi: redirect ke halaman lain setelah berhasil
+                // setTimeout(() => { window.location.href = "https://google.com"; }, 2000);
+                
+                // Atau kasih kebebasan dengan menghapus event blocker (kode kompleks, tapi sederhananya kita reset)
+                // TAPI INI CUMA CONTOH: Lo bisa lanjutin sendiri sesuai kebutuhan.
+                alert("SELAMAT! PIN BENAR. LO BEBAS SEKARANG.");
+                // Hapus blocker (cara simple: reload aja biar bersih)
+                window.location.reload(); // Atau ganti ke halaman lain
+            } else {
+                messageEl.innerText = ERROR_MESSAGE;
+                document.getElementById('pinInput').value = ''; // Kosongin input
+                document.getElementById('pinInput').focus(); // Fokus lagi
+            }
+        });
+
+        // Enter key juga bisa buat submit
+        document.getElementById('pinInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                document.getElementById('unlockBtn').click();
+            }
+        });
+
+        // Jaga-jaga kalo user pake tombol windows (gak bisa di-block total, tapi kita usahakan)
+        window.addEventListener('keyup', function(e) {
+            if (e.key === 'Meta' || e.key === 'OS') { // Tombol Windows
+                alert("TOMBOL WINDOWS GAK BERGUNA DI SINI, TOLOL!");
+            }
+        });
+
+        // Anti inspect element (sederhana)
+        setInterval(function() {
+            if (window.outerHeight - window.innerHeight > 200 || window.outerWidth - window.innerWidth > 200) {
+                alert("INSPECT ELEMENT? MAU LO MATI?");
+                window.close(); // Coba tutup (browser mungkin block)
+            }
+        }, 1000);
+    </script>
+</body>
+</html>
